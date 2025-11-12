@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  proyecto-alexis:
+    image: proyecto-alexis:1.0.1
+    build: .
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.proyecto-alexis.entrypoints=http"
+        - "traefik.http.routers.proyecto-alexis.rule=Host(`pgalexis.byronrm.com`)"
+        - "traefik.http.middlewares.proyecto-alexis-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.routers.proyecto-alexis.middlewares=proyecto-alexis-https-redirect"
+        - "traefik.http.routers.proyecto-alexis-secure.entrypoints=https"
+        - "traefik.http.routers.proyecto-alexis-secure.rule=Host(`pgalexis.byronrm.com`)"
+        - "traefik.http.routers.proyecto-alexis-secure.tls=true"
+        - "traefik.http.routers.proyecto-alexis-secure.tls.certresolver=http"
+        - "traefik.http.routers.proyecto-alexis-secure.service=proyecto-alexis"
+        - "traefik.http.services.proyecto-alexis.loadbalancer.server.port=3000"
+        - "traefik.docker.network=traefik-public"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true
